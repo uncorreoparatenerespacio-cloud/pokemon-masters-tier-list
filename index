@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
@@ -120,8 +120,8 @@ footer{text-align:center;color:#8e939e;font-size:11px;padding:14px}
 // 2) Pega aquí Project URL y la clave pública anon/publishable.
 // 3) Ejecuta el SQL del archivo pokemon_masters_supabase_setup.sql en Supabase > SQL Editor.
 // Nunca uses la clave service_role en una página pública.
-const SUPABASE_URL = 'PEGA_AQUI_TU_SUPABASE_PROJECT_URL';
-const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://emzcjmggckhnqyrisnoc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_YoBzyUKB4Ok7zVZTB5fTbw_r40GTy4g';
 
 const hasConfig = SUPABASE_URL.startsWith('https://') &&
  !SUPABASE_URL.includes('PEGA_AQUI') && !SUPABASE_ANON_KEY.includes('PEGA_AQUI');
