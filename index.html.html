@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokémon Masters EX · Tier List</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#1b1d22;--panel2:#24272e;--line:#373b45;--text:#f3f4f6;--muted:#a4a8b2;--accent:#e8b84d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{padding:23px 18px 18px;text-align:center;border-bottom:1px solid var(--line);background:#17191e}
+header h1{margin:0;font-size:clamp(23px,4vw,34px);letter-spacing:.3px}header p{margin:5px 0 0;color:var(--muted);font-size:13px}
+main{max-width:1440px;margin:auto;padding:18px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:15px}
+input,select,button{font:inherit;color:var(--text);background:#292d35;border:1px solid #464b56;border-radius:7px;padding:9px 11px}
+input,select{min-width:0}input::placeholder{color:#9297a2}button{cursor:pointer}button:hover{filter:brightness(1.16)}button.primary{background:#b88a32;border-color:#d6a746;color:#17130a;font-weight:700}button.danger{background:#632f35;border-color:#9b4b55}button.subtle{background:transparent}
+#listSelect{min-width:210px;max-width:100%}#search{flex:1;min-width:190px}
+.status{font-size:12px;color:var(--muted);margin:8px 0 0;min-height:17px}
+.heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.heading h2{font-size:16px;margin:0;font-weight:650}
+.pool{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px;min-height:74px}
+.card{position:relative;background:#292c33;border:1px solid #454a55;border-radius:8px;padding:8px;text-align:center;cursor:grab;user-select:none;min-width:0}
+.card:hover{border-color:#d4a64a}.card.dragging{opacity:.35}.portrait{width:76px;height:76px;border-radius:7px;margin:0 auto 7px;background:#3a3e47;display:grid;place-items:center;overflow:hidden;font-size:28px;color:#cbd0d8}
+.portrait img{width:100%;height:100%;object-fit:contain;background:#fff}.card strong{display:block;font-size:12px;line-height:1.25}.pokemon{font-size:11px;color:#c0c4cc;margin-top:3px}
+.tags{display:flex;justify-content:center;flex-wrap:wrap;gap:3px;margin-top:6px}.tag{font-size:9px;background:#414650;border-radius:20px;padding:2px 5px;color:#e2e5eb}
+.card-actions{display:flex;justify-content:center;gap:5px;margin-top:7px}.card-actions button{font-size:10px;padding:4px 6px}
+.tiers{display:grid;gap:7px}.tier{display:grid;grid-template-columns:65px 1fr;min-height:112px;border:1px solid #41454e;border-radius:7px;overflow:hidden;background:#202228}
+.tier-label{display:grid;place-items:center;font-size:29px;font-weight:900;color:#171717}
+.tier-content{display:flex;align-content:center;align-items:center;gap:7px;flex-wrap:wrap;padding:8px;min-height:110px}.tier-content.over{outline:2px dashed #f5d47d;outline-offset:-4px;background:#ffffff0d}
+.tier-content .card{width:105px;padding:6px}.tier-content .portrait{width:53px;height:53px}.tier-content .pokemon,.tier-content .tags{display:none}
+.tier-S .tier-label{background:#ff6666}.tier-A .tier-label{background:#ffad5b}.tier-B .tier-label{background:#ffe16b}.tier-C .tier-label{background:#8bd49b}.tier-D .tier-label{background:#78b9ed}.tier-E .tier-label{background:#b4a1dc}
+.empty{color:#858b97;font-size:12px;padding:8px}.hint{font-size:12px;color:var(--muted);margin:9px 0 0}
+.modal{position:fixed;inset:0;z-index:10;background:#000b;display:none;place-items:center;padding:14px}.modal.open{display:grid}.dialog{width:min(650px,100%);max-height:92vh;overflow:auto;background:#202329;border:1px solid #4a4e58;border-radius:12px;padding:17px}.dialog h2{margin:0 0 13px;font-size:18px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid label{display:grid;gap:4px;color:#c3c6ce;font-size:12px}.formgrid input,.formgrid select{width:100%}.wide{grid-column:1/-1}
+.setup{display:none}.setup.open{display:block}.setup pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101216;border:1px solid #3b404a;border-radius:7px;padding:12px;font-size:12px;color:#d8dbe2}
+footer{text-align:center;color:#8e939e;font-size:11px;padding:14px}
+@media(max-width:560px){main{padding:10px}.panel{padding:10px}.tier{grid-template-columns:46px 1fr}.tier-label{font-size:23px}.pool{grid-template-columns:repeat(2,minmax(0,1fr))}.tier-content .card{width:85px}.formgrid{grid-template-columns:1fr}.wide{grid-column:auto}#listSelect{flex:1}}
+</style>
+</head>
+<body>
+<header><h1>Pokémon Masters EX</h1><p>Tier List colaborativa · crea, clasifica y comparte</p></header>
+<main>
+<section class="panel">
+ <div class="toolbar">
+  <label for="listSelect">Tier List:</label>
+  <select id="listSelect" aria-label="Elegir Tier List"></select>
+  <button class="primary" id="newList">＋ Nueva Tier List</button>
+  <button id="renameList">Renombrar</button>
+  <button class="danger" id="deleteList">Eliminar</button>
+ </div>
+ <p class="status" id="status">Preparando la página…</p>
+</section>
+
+<section class="panel">
+ <div class="heading"><h2>Parejas de compis disponibles</h2><span id="count" class="hint"></span></div>
+ <div class="toolbar">
+  <input id="search" placeholder="Buscar entrenador o Pokémon…">
+  <button class="primary" id="addPair">＋ Añadir pareja</button>
+ </div>
+ <div class="pool" id="pool"></div>
+ <p class="hint">Añade tus parejas manualmente. Arrastra una tarjeta a un nivel o tócala para elegir dónde colocarla.</p>
+</section>
+
+<section class="panel">
+ <div class="heading"><h2 id="activeHeading">Clasificación</h2><button class="danger" id="clearTier">Vaciar esta Tier List</button></div>
+ <div class="tiers" id="tiers">
+  <div class="tier tier-S"><div class="tier-label">S</div><div class="tier-content" data-tier="S"></div></div>
+  <div class="tier tier-A"><div class="tier-label">A</div><div class="tier-content" data-tier="A"></div></div>
+  <div class="tier tier-B"><div class="tier-label">B</div><div class="tier-content" data-tier="B"></div></div>
+  <div class="tier tier-C"><div class="tier-label">C</div><div class="tier-content" data-tier="C"></div></div>
+  <div class="tier tier-D"><div class="tier-label">D</div><div class="tier-content" data-tier="D"></div></div>
+  <div class="tier tier-E"><div class="tier-label">E</div><div class="tier-content" data-tier="E"></div></div>
+ </div>
+</section>
+
+<section class="panel">
+ <div class="toolbar">
+  <button id="showSetup" class="subtle">⚙ Configurar sincronización online</button>
+  <button id="exportBtn">Exportar respaldo JSON</button>
+  <button id="importBtn">Importar respaldo JSON</button>
+  <input id="importFile" type="file" accept=".json,application/json" hidden>
+ </div>
+ <div class="setup" id="setup">
+  <p class="hint">Para que todos vean los cambios en tiempo real, conecta una base de datos Supabase gratuita. En este archivo, busca SUPABASE_URL y SUPABASE_ANON_KEY y pega los datos de tu proyecto. Después ejecuta el SQL que viene en el archivo de instrucciones descargable.</p>
+ </div>
+</section>
+<footer>Proyecto de fans, no oficial ni afiliado a DeNA, Nintendo ni The Pokémon Company. Los datos y clasificaciones se agregan manualmente.</footer>
+</main>
+
+<div class="modal" id="pairModal">
+ <div class="dialog">
+  <h2 id="modalTitle">Añadir pareja de compis</h2>
+  <form id="pairForm">
+   <div class="formgrid">
+    <label>Entrenador<input name="trainer" maxlength="70" required placeholder="Ej. Red"></label>
+    <label>Pokémon<input name="pokemon" maxlength="70" required placeholder="Ej. Pikachu"></label>
+    <label>Tipo<select name="type"><option value="">Sin especificar</option><option>Normal</option><option>Fire</option><option>Water</option><option>Electric</option><option>Grass</option><option>Ice</option><option>Fighting</option><option>Poison</option><option>Ground</option><option>Flying</option><option>Psychic</option><option>Bug</option><option>Rock</option><option>Ghost</option><option>Dragon</option><option>Dark</option><option>Steel</option><option>Fairy</option></select></label>
+    <label>Rol<select name="role"><option value="">Sin especificar</option><option>Strike</option><option>Tech</option><option>Support</option><option>Sprint</option><option>Field</option><option>Multi</option></select></label>
+    <label>Rareza<select name="stars"><option value="">Sin especificar</option><option value="3">3★</option><option value="4">4★</option><option value="5">5★</option></select></label>
+    <label>Región<input name="region" placeholder="Ej. Kanto"></label>
+    <label class="wide">Imagen (URL)<input name="image" type="url" placeholder="https://…"></label>
+   </div>
+   <p class="hint">Puedes dejar los datos opcionales vacíos. Usa una URL pública para la imagen.</p>
+   <div class="toolbar" style="justify-content:flex-end;margin-top:14px"><button type="button" id="cancelPair">Cancelar</button><button class="primary" type="submit">Guardar pareja</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="modal" id="tierModal">
+ <div class="dialog">
+  <h2>Elegir nivel</h2>
+  <p id="tierPairName" class="hint"></p>
+  <div class="toolbar" id="tierChoices"></div>
+  <div class="toolbar" style="justify-content:flex-end;margin-top:14px"><button id="removeFromTier" class="danger">Quitar del nivel</button><button id="cancelTier">Cancelar</button></div>
+ </div>
+</div>
+
+<script>
+// 1) Crea un proyecto en https://supabase.com
+// 2) Pega aquí Project URL y la clave pública anon/publishable.
+// 3) Ejecuta el SQL del archivo pokemon_masters_supabase_setup.sql en Supabase > SQL Editor.
+// Nunca uses la clave service_role en una página pública.
+const SUPABASE_URL = 'PEGA_AQUI_TU_SUPABASE_PROJECT_URL';
+const SUPABASE_ANON_KEY = 'PEGA_AQUI_TU_SUPABASE_ANON_KEY';
+
+const hasConfig = SUPABASE_URL.startsWith('https://') &&
+ !SUPABASE_URL.includes('PEGA_AQUI') && !SUPABASE_ANON_KEY.includes('PEGA_AQUI');
+const db = hasConfig && window.supabase ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+const STORAGE_KEY='pomasters-collab-tierlist-v1';
+const tiers=['S','A','B','C','D','E'];
+let state={characters:[],lists:{'Tier List general':{name:'Tier List general',placements:{}}},activeList:'Tier List general'};
+let editingId=null, placingId=null, applyingRemote=false, saveTimer=null, channel=null, lastRemoteAt=0;
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const makeId=()=>crypto.randomUUID?crypto.randomUUID():'id-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+const current=()=>state.lists[state.activeList]||(state.lists[state.activeList]={name:state.activeList,placements:{}});
+function setStatus(s){$('status').textContent=s}
+function localSave(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(d&&Array.isArray(d.characters)&&d.lists&&Object.keys(d.lists).length){state=d;if(!state.lists[state.activeList])state.activeList=Object.keys(state.lists)[0]}}catch(e){}}
+function render(){
+ renderLists();renderPool();renderTiers();
+ $('activeHeading').textContent=state.activeList;
+}
+function renderLists(){
+ const s=$('listSelect');s.innerHTML='';
+ Object.keys(state.lists).sort((a,b)=>a.localeCompare(b)).forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n;s.append(o)});
+ s.value=state.activeList;
+}
+function cardFor(c,ranked=false){
+ const el=document.createElement('article');el.className='card';el.draggable=true;el.dataset.id=c.id;
+ const portrait=document.createElement('div');portrait.className='portrait';
+ if(c.image){const img=document.createElement('img');img.src=c.image;img.alt=c.trainer+' y '+c.pokemon;img.loading='lazy';img.onerror=()=>{portrait.textContent='🎮'};portrait.append(img)}else portrait.textContent='🎮';
+ const title=document.createElement('strong');title.textContent=c.trainer;
+ const poke=document.createElement('div');poke.className='pokemon';poke.textContent=c.pokemon;
+ const tags=document.createElement('div');tags.className='tags';
+ [c.type,c.role,c.stars?c.stars+'★':'',c.region].filter(Boolean).forEach(t=>{const x=document.createElement('span');x.className='tag';x.textContent=t;tags.append(x)});
+ const actions=document.createElement('div');actions.className='card-actions';
+ const edit=document.createElement('button');edit.textContent='Editar';edit.onclick=e=>{e.stopPropagation();openPair(c)};
+ const del=document.createElement('button');del.textContent='Borrar';del.className='danger';del.onclick=e=>{e.stopPropagation();deletePair(c.id)};
+ actions.append(edit,del);el.append(portrait,title,poke,tags,actions);
+ el.addEventListener('click',e=>{if(e.target.closest('button'))return;openTierChooser(c.id)});
+ el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',c.id);e.dataTransfer.effectAllowed='move';el.classList.add('dragging')});
+ el.addEventListener('dragend',()=>el.classList.remove('dragging'));
+ return el;
+}
+function renderPool(){
+ const q=$('search').value.trim().toLowerCase();
+ const placed=current().placements||{};
+ const data=state.characters.filter(c=>!placed[c.id]&&(`${c.trainer} ${c.pokemon} ${c.type||''} ${c.role||''}`.toLowerCase().includes(q)));
+ $('pool').innerHTML='';data.forEach(c=>$('pool').append(cardFor(c)));
+ $('count').textContent=`${state.characters.length} parejas en el catálogo · ${data.length} sin clasificar`;
+ if(!data.length){const e=document.createElement('div');e.className='empty';e.textContent=state.characters.length?'No hay parejas sin clasificar con esa búsqueda.':'Todavía no hay parejas. Pulsa «Añadir pareja» para crear la primera.';$('pool').append(e)}
+}
+function renderTiers(){
+ document.querySelectorAll('.tier-content').forEach(z=>z.innerHTML='');
+ const p=current().placements||{};
+ tiers.forEach(t=>{
+  const zone=document.querySelector(`.tier-content[data-tier="${t}"]`);
+  Object.entries(p).filter(([id,v])=>v===t).forEach(([id])=>{const c=state.characters.find(x=>x.id===id);if(c)zone.append(cardFor(c,true))});
+  if(!zone.children.length){const e=document.createElement('span');e.className='empty';e.textContent='Arrastra aquí o toca una pareja para asignarla';zone.append(e)}
+ });
+}
+function scheduleSave(){
+ localSave();if(applyingRemote)return;
+ if(!db){setStatus('Guardado solo en este navegador. Configura Supabase para compartir con todos.');return}
+ clearTimeout(saveTimer);setStatus('Guardando cambios compartidos…');
+ saveTimer=setTimeout(saveCloud,450);
+}
+async function saveCloud(){
+ if(!db||applyingRemote)return;
+ const snapshot=clone(state);
+ const {error}=await db.from('tierlist_data').upsert({id:'main',payload:snapshot,updated_at:new Date().toISOString()},{onConflict:'id'});
+ if(error){setStatus('Error al guardar en la nube: '+error.message+' (revisa la configuración y las políticas SQL).');return}
+ setStatus('✓ Guardado y compartido. Los visitantes recibirán los cambios en tiempo real.');
+}
+async function loadCloud(){
+ if(!db){setStatus('Modo local: los cambios no se comparten todavía. Configura Supabase en el código.');return}
+ setStatus('Conectando con la Tier List compartida…');
+ const {data,error}=await db.from('tierlist_data').select('payload').eq('id','main').maybeSingle();
+ if(error){setStatus('No se pudo leer la base de datos: '+error.message);return}
+ if(data?.payload){
+  state=data.payload;if(!state.lists||!Object.keys(state.lists).length)state.lists={'Tier List general':{name:'Tier List general',placements:{}}};
+  if(!state.lists[state.activeList])state.activeList=Object.keys(state.lists)[0];
+  localSave();render();setStatus('✓ Conectado. Estás viendo la versión compartida.');
+ }else{
+  const {error:insertError}=await db.from('tierlist_data').insert({id:'main',payload:state,updated_at:new Date().toISOString()});
+  if(insertError && insertError.code!=='23505'){setStatus('No se pudo iniciar la base de datos: '+insertError.message);return}
+  if(insertError)await loadCloud();else setStatus('✓ Tier List compartida creada. Ya pueden colaborar.');
+ }
+ channel=db.channel('public-tierlist-live')
+  .on('postgres_changes',{event:'*',schema:'public',table:'tierlist_data',filter:'id=eq.main'},async payload=>{
+   if(!payload.new?.payload)return;
+   // Ignore the echo of this browser's own just-saved state.
+   const incoming=payload.new.payload;
+   applyingRemote=true;state=incoming;
+   if(!state.lists||!Object.keys(state.lists).length)state.lists={'Tier List general':{name:'Tier List general',placements:{}}};
+   if(!state.lists[state.activeList])state.activeList=Object.keys(state.lists)[0];
+   localSave();render();applyingRemote=false;lastRemoteAt=Date.now();
+   setStatus('✓ Cambios recibidos en tiempo real.');
+  }).subscribe();
+}
+function openPair(c=null){
+ editingId=c?.id||null;$('modalTitle').textContent=c?'Editar pareja':'Añadir pareja';
+ const f=$('pairForm');f.reset();
+ if(c)Object.entries(c).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v??''});
+ $('pairModal').classList.add('open');
+}
+function deletePair(id){
+ const c=state.characters.find(x=>x.id===id);if(!c||!confirm(`¿Borrar a ${c.trainer} y ${c.pokemon} del catálogo y de todas las Tier Lists?`))return;
+ state.characters=state.characters.filter(x=>x.id!==id);
+ Object.values(state.lists).forEach(l=>{delete l.placements[id]});
+ render();scheduleSave();
+}
+function openTierChooser(id){
+ placingId=id;const c=state.characters.find(x=>x.id===id);if(!c)return;
+ $('tierPairName').textContent=c.trainer+' · '+c.pokemon;
+ $('tierChoices').innerHTML='';
+ tiers.forEach(t=>{const b=document.createElement('button');b.textContent='Nivel '+t;b.className='tier-'+t;b.onclick=()=>{current().placements[id]=t;$('tierModal').classList.remove('open');render();scheduleSave()};$('tierChoices').append(b)});
+ $('tierModal').classList.add('open');
+}
+function place(id,tier){if(!state.characters.some(c=>c.id===id))return;if(tier)current().placements[id]=tier;else delete current().placements[id];render();scheduleSave()}
+document.querySelectorAll('.tier-content').forEach(zone=>{
+ zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('over')});
+ zone.addEventListener('dragleave',()=>zone.classList.remove('over'));
+ zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(id)place(id,zone.dataset.tier)});
+});
+$('pool').addEventListener('dragover',e=>e.preventDefault());
+$('pool').addEventListener('drop',e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(id)place(id,null)});
+$('addPair').onclick=()=>openPair();
+$('cancelPair').onclick=()=>$('pairModal').classList.remove('open');
+$('pairModal').addEventListener('click',e=>{if(e.target===$('pairModal'))$('pairModal').classList.remove('open')});
+$('pairForm').onsubmit=e=>{
+ e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget).entries());
+ const c={id:editingId||makeId(),trainer:d.trainer.trim(),pokemon:d.pokemon.trim(),type:d.type,role:d.role,stars:d.stars,region:d.region.trim(),image:d.image.trim()};
+ const i=state.characters.findIndex(x=>x.id===c.id);if(i>=0)state.characters[i]=c;else state.characters.push(c);
+ $('pairModal').classList.remove('open');render();scheduleSave();
+};
+$('cancelTier').onclick=()=>$('tierModal').classList.remove('open');
+$('removeFromTier').onclick=()=>{if(placingId){place(placingId,null)}$('tierModal').classList.remove('open')};
+$('newList').onclick=()=>{
+ const n=prompt('Nombre de la nueva Tier List:');if(!n||!n.trim())return;const name=n.trim();
+ if(state.lists[name])return alert('Ya existe una Tier List con ese nombre.');
+ state.lists[name]={name,placements:{}};state.activeList=name;render();scheduleSave();
+};
+$('renameList').onclick=()=>{
+ const n=prompt('Nuevo nombre para esta Tier List:',state.activeList);if(!n||!n.trim()||n.trim()===state.activeList)return;const name=n.trim();
+ if(state.lists[name])return alert('Ya existe una Tier List con ese nombre.');
+ state.lists[name]=state.lists[state.activeList];delete state.lists[state.activeList];state.lists[name].name=name;state.activeList=name;render();scheduleSave();
+};
+$('deleteList').onclick=()=>{
+ if(Object.keys(state.lists).length<2)return alert('Debe quedar al menos una Tier List.');
+ if(!confirm(`¿Eliminar la Tier List «${state.activeList}»?`))return;
+ delete state.lists[state.activeList];state.activeList=Object.keys(state.lists)[0];render();scheduleSave();
+};
+$('listSelect').onchange=()=>{state.activeList=$('listSelect').value;render();scheduleSave()};
+$('clearTier').onclick=()=>{if(confirm(`¿Quitar todas las parejas de «${state.activeList}»?`)){current().placements={};render();scheduleSave()}};
+$('search').oninput=renderPool;
+$('showSetup').onclick=()=>$('setup').classList.toggle('open');
+$('exportBtn').onclick=()=>{
+ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='pokemon-masters-tierlists.json';a.click();URL.revokeObjectURL(a.href);
+};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!Array.isArray(d.characters)||!d.lists||!Object.keys(d.lists).length)throw Error();
+  if(!confirm('Esto reemplazará el catálogo y las Tier Lists compartidas. ¿Continuar?'))return;
+  state=d;if(!state.activeList||!state.lists[state.activeList])state.activeList=Object.keys(state.lists)[0];render();scheduleSave();
+ }catch(err){alert('El archivo no tiene el formato esperado.')}e.target.value='';
+};
+loadLocal();render();loadCloud();
+</script>
+</body>
+</html>
